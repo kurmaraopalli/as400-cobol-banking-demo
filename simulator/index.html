@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBM i (AS/400) 5250 Terminal Simulator</title>
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header Panel -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="badge">AS/400</span>
+                <h1>IBM i midrange DevOps Portal</h1>
+            </div>
+            <div class="system-status">
+                <div class="status-item">
+                    <span class="status-dot online"></span>
+                    <span class="status-text">SYS: LOCAL_MOCK</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">CCSID:</span>
+                    <span class="value">1208 (UTF-8)</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Workspace -->
+        <main class="workspace">
+            <!-- Left Pane: The 5250 Terminal Emulator -->
+            <section class="pane terminal-pane">
+                <div class="pane-header">
+                    <span class="pane-title">5250 Workstation (DSP01)</span>
+                    <div class="terminal-controls">
+                        <button id="btn-power" class="btn-terminal-power" title="Power Cycle Terminal">
+                            <span class="power-icon">⏻</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="terminal-wrapper">
+                    <!-- The CRT Screen Screen container -->
+                    <div class="crt-screen" id="crt-monitor">
+                        <!-- Glass reflections & Scanlines -->
+                        <div class="crt-overlay"></div>
+                        <div class="crt-flicker"></div>
+                        
+                        <!-- Actual Green Screen UI content -->
+                        <div class="terminal-screen" id="terminal-content">
+                            <!-- Line 1: Header and Title -->
+                            <div class="terminal-row row-header">
+                                <span class="col-left font-large">CUSTOMER BALANCE LOOKUP DEMO</span>
+                                <span class="col-right" id="term-date">2026-07-04</span>
+                            </div>
+                            <!-- Line 2: Server Sub-label -->
+                            <div class="terminal-row row-sub">
+                                <span class="col-right">BANK-01</span>
+                            </div>
+                            
+                            <!-- Line 3: System Prompt -->
+                            <div class="terminal-row margin-y-2">
+                                <span class="text-green">Enter a 5-digit Customer ID to search records:</span>
+                            </div>
+
+                            <!-- Line 5: Input block -->
+                            <div class="terminal-row input-line">
+                                <span class="text-green">Customer ID . . . :</span>
+                                <span class="input-container">
+                                    <input type="text" id="cust-id-input" maxlength="5" pattern="[0-9]*" autofocus autocomplete="off">
+                                    <span class="custom-cursor"></span>
+                                </span>
+                            </div>
+
+                            <!-- Line 7: Name output -->
+                            <div class="terminal-row">
+                                <span class="text-green">Customer Name . . :</span>
+                                <span class="text-output" id="out-name">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                            </div>
+
+                            <!-- Line 9: Balance output -->
+                            <div class="terminal-row">
+                                <span class="text-green">Account Balance . :</span>
+                                <span class="text-output" id="out-balance">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                            </div>
+
+                            <!-- Line 11: Transaction Type input -->
+                            <div class="terminal-row input-line">
+                                <span class="text-green">Transaction (D/W) . :</span>
+                                <span class="input-container">
+                                    <input type="text" id="tx-type-input" class="narrow-input" maxlength="1" autocomplete="off">
+                                    <span class="custom-cursor"></span>
+                                </span>
+                            </div>
+
+                            <!-- Line 13: Transaction Amount input -->
+                            <div class="terminal-row input-line">
+                                <span class="text-green">Amount . . . . . . . :</span>
+                                <span class="input-container">
+                                    <input type="text" id="tx-amt-input" class="medium-input" maxlength="10" autocomplete="off">
+                                    <span class="custom-cursor"></span>
+                                </span>
+                            </div>
+
+                            <!-- Bottom Status and Function Key Lines -->
+                            <div class="terminal-footer">
+                                <div class="terminal-row exit-hint">
+                                    <span class="text-green">F3=Exit Screen   F6=Add Customer</span>
+                                </div>
+                                <div class="terminal-row error-line">
+                                    <span class="text-error" id="err-message">&nbsp;</span>
+                                </div>
+                                <div class="terminal-row status-bar">
+                                    <span class="stat-block">KB: ALPHA</span>
+                                    <span class="stat-block" id="stat-row-col">R05 C28</span>
+                                    <span class="stat-block msg-waiting" id="stat-wait">SYSTEM READY</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Power-Off Screen Overlay -->
+                        <div class="terminal-off-overlay" id="power-off-screen">
+                            <div class="off-message">
+                                <h3>DSP01 POWERED OFF</h3>
+                                <p>Click the power button to boot workstation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- On-Screen Keypad for Emulated Terminal Controls -->
+                <div class="on-screen-keypad">
+                    <button class="key-btn" id="key-f3">F3 (Exit)</button>
+                    <button class="key-btn" id="key-f6">F6 (Add Cust)</button>
+                    <button class="key-btn" id="key-f12">F12 (Cancel)</button>
+                    <button class="key-btn" id="key-clear">Clear Input</button>
+                    <button class="key-btn key-action" id="key-enter">ENTER</button>
+                </div>
+            </section>
+
+            <!-- Right Pane: Host System Controller & DB Inspector -->
+            <section class="pane control-pane">
+                <div class="tab-selectors">
+                    <button class="tab-btn active" data-tab="tab-db">📂 Physical File (CUSTPF)</button>
+                    <button class="tab-btn" data-tab="tab-compilation">🏗️ Compiles</button>
+                    <button class="tab-btn" data-tab="tab-src">📄 Source Code</button>
+                </div>
+
+                <div class="tab-content-container">
+                    <!-- Tab 1: Database Inspector & CRUD -->
+                    <div class="tab-content active" id="tab-db">
+                        <div class="content-header">
+                            <h3>Physical File (`CUSTPF`) Record Database</h3>
+                            <p>Directly inspect and modify the indexed records on the emulated database.</p>
+                        </div>
+                        
+                        <div class="db-actions">
+                            <form id="db-form">
+                                <div class="form-row">
+                                    <input type="text" id="db-id" placeholder="ID (5-digit)" maxlength="5" required>
+                                    <input type="text" id="db-name" placeholder="Name" maxlength="25" required>
+                                    <input type="number" id="db-balance" placeholder="Balance" step="0.01" required>
+                                    <button type="submit" class="btn-primary">Add/Update</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table class="db-table" id="db-records-table">
+                                <thead>
+                                    <tr>
+                                        <th>CUSTID (Key)</th>
+                                        <th>CUSTNAME</th>
+                                        <th>BALANCE</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated via Javascript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: DevOps Compilation Simulation -->
+                    <div class="tab-content" id="tab-compilation">
+                        <div class="content-header">
+                            <h3>Compile Sequence logs</h3>
+                            <p>Simulate compilation commands inside VS Code connected to AS/400 host.</p>
+                        </div>
+
+                        <div class="compilation-stepper">
+                            <div class="step-card" id="step-a-card">
+                                <div class="step-badge">A</div>
+                                <div class="step-info">
+                                    <h4>Compile Database Physical File</h4>
+                                    <code>CRTPF FILE(MYLIB/CUSTPF) SRCSTMF('qddssrc/custpf.pf')</code>
+                                </div>
+                                <button class="btn-compile" id="btn-compile-db">Run Command</button>
+                            </div>
+
+                            <div class="step-card" id="step-b-card">
+                                <div class="step-badge">B</div>
+                                <div class="step-info">
+                                    <h4>Compile Display File UI</h4>
+                                    <code>CRTDSPF FILE(MYLIB/BANKFM) SRCSTMF('qddssrc/bankfm.dspf')</code>
+                                </div>
+                                <button class="btn-compile" id="btn-compile-ui" disabled>Run Command</button>
+                            </div>
+
+                            <div class="step-card" id="step-c-card">
+                                <div class="step-badge">C</div>
+                                <div class="step-info">
+                                    <h4>Compile COBOL Program</h4>
+                                    <code>CRTBNDCBL PGM(MYLIB/BANKAPP) SRCSTMF('qcblsrc/bankapp.cbl')</code>
+                                </div>
+                                <button class="btn-compile" id="btn-compile-cobol" disabled>Run Command</button>
+                            </div>
+                        </div>
+
+                        <div class="terminal-log-view">
+                            <div class="log-header">
+                                <span>Output Console</span>
+                                <button class="btn-clear-logs" id="btn-clear-logs">Clear</button>
+                            </div>
+                            <pre class="log-output" id="compile-console">> Idle - Ready for deployment actions...</pre>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Source Code Viewer -->
+                    <div class="tab-content" id="tab-src">
+                        <div class="content-header">
+                            <h3>IFS Source Code Viewer</h3>
+                            <p>Inspect standard definitions mapping physical records, fields, and screen coordinates.</p>
+                        </div>
+                        <div class="source-selector">
+                            <button class="src-file-btn active" data-file="pf">custpf.pf (DSPF)</button>
+                            <button class="src-file-btn" data-file="dspf">bankfm.dspf (DDS)</button>
+                            <button class="src-file-btn" data-file="cbl">bankapp.cbl (COBOL)</button>
+                        </div>
+                        <div class="source-code-display">
+                            <pre><code id="code-content-area">Loading source code...</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer / Sound Settings -->
+        <footer class="app-footer">
+            <div class="footer-left">
+                <span>Use keyboard keys: <strong>Enter</strong> to lookup, <strong>F3</strong> to exit, <strong>numbers</strong> to input ID.</span>
+            </div>
+            <div class="footer-right">
+                <label class="audio-switch-label">
+                    <input type="checkbox" id="sound-toggle" checked>
+                    <span class="custom-checkbox"></span>
+                    🔉 Terminal Audio Synth Enabled
+                </label>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Script loading -->
+    <script src="script.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+     A* ============================================================= *
+     A* PROJECT: AS/400 COBOL BANKING DEMO                            *
+     A* FILE   : BANKFM (DISPLAY FILE)                               *
+     A* DESCRIPTION: DDS FOR 5250 GREEN SCREEN UI LAYOUT             *
+     A* ============================================================= *
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CA03(03 'Exit Program')
+     A                                      CF06(06 'Add Customer')
+     A          R MENU
+     A                                  1 25'CUSTOMER BALANCE LOOKUP DEMO'
+     A                                      DSPATR(HI)
+     A                                  1 72DATE
+     A                                  3  8'Enter a 5-digit Customer ID to search records:'
+     A                                  5  8'Customer ID . . . :'
+     A            CUSTID         5S 0B  5 28
+     A                                      DSPATR(UL)
+     A                                  7  8'Customer Name . . :'
+     A            CUSTNAME      25A  O  7 28
+     A                                  9  8'Account Balance . :'
+     A            BALANCE       10S 2O  9 28
+     A                                      EDTCDE(J)
+     A                                 11  8'Transaction (D/W) . :'
+     A            TXTYPE         1A  B 11 28
+     A                                      DSPATR(UL)
+     A                                 13  8'Amount . . . . . . . :'
+     A            TXAMT          9S 2B 13 28
+     A                                      DSPATR(UL)
+     A                                 23  8'F3=Exit Screen   F6=Add Customer'
+     A            ERRMSG        70A  O 24  8
+     A  99                                  DSPATR(HI)
+     A*
+     A          R ADDREC
+     A                                      CA12(12 'Cancel')
+     A                                  1 25'NEW CUSTOMER REGISTRATION'
+     A                                      DSPATR(HI)
+     A                                  1 72DATE
+     A                                  3  8'Enter details below to create a new customer account:'
+     A                                  6  8'Customer ID . . . :'
+     A            NEWID          5S 0B  6 28
+     A                                      DSPATR(UL)
+     A                                  8  8'Customer Name . . :'
+     A            NEWNAME       25A  B  8 28
+     A                                      DSPATR(UL)
+     A                                 10  8'Opening Balance . :'
+     A            NEWBAL        10S 2B 10 28
+     A                                      DSPATR(UL)
+     A                                 23  8'F12=Cancel (Return to Menu)'
+     A            ADDMSG        70A  O 24  8
+     A  97                                  DSPATR(HI)
